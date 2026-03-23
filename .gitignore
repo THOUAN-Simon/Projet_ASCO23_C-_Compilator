@@ -1,0 +1,29 @@
+# === OCaml (Binaires et objets) ===
+*.cmi
+*.cmo
+*.cmx
+*.o
+# Ignore l'exécutable dans le dossier code
+code/cmoins
+
+# === Fichiers générés par ocamllex et ocamlyacc ===
+# Ces fichiers sont créés à partir de .mll et .mly
+code/lexer.ml
+code/parser.ml
+code/parser.mli
+
+# === LaTeX (Rapport) ===
+# On ignore tout sauf le .tex, le .pdf et les images nécessaires
+Rapport/*.aux
+Rapport/*.log
+Rapport/*.toc
+Rapport/*.fls
+Rapport/*.fdb_latexmk
+Rapport/*.synctex.gz
+
+# === Divers ===
+*.svg
+*.log
+.DS_Store
+.vscode/
+*~

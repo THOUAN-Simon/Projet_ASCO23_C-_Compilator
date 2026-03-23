@@ -1,0 +1,259 @@
+args.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: La fonction f attend 2 argument(s) mais 1 fourni(s)
+---------------------------------------------------------------------------------
+
+block.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+both_func_var.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Tentative d'appel de f qui est une variable de type int, pas une fonction
+---------------------------------------------------------------------------------
+
+both_var_func.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Tentative d'appel de f qui est une variable de type int, pas une fonction
+---------------------------------------------------------------------------------
+
+comments.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+dowhile.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+float.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+float_conv.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Affectation: types incompatibles (float et int)
+---------------------------------------------------------------------------------
+
+if.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+nested_functions.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+octal.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+order.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Argument de type float fourni, mais int attendu pour la fonction sum
+---------------------------------------------------------------------------------
+
+pointer_arith.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Opération arithmétique: types incompatibles (int* et int)
+---------------------------------------------------------------------------------
+
+return_type.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Valeur de retour de type float incompatible avec le type de retour attendu int
+---------------------------------------------------------------------------------
+
+scope.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Erreur de portée: Variable y non déclarée
+---------------------------------------------------------------------------------
+
+scope_func.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Erreur de portée: Fonction ou variable f non déclarée
+---------------------------------------------------------------------------------
+
+scope_out.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Erreur de portée: Variable x non déclarée
+---------------------------------------------------------------------------------
+
+string.c :
+--------------------------------------------------------------------------------
+
+✅ Le retour du test est le retour attendu (Sortie vide)
+---------------------------------------------------------------------------------
+
+type_access.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: L'index d'un tableau doit être un int (reçu: float)
+---------------------------------------------------------------------------------
+
+type_and.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Opération logique: nécessite deux int (reçu: int et float)
+---------------------------------------------------------------------------------
+
+type_cast.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Affectation: types incompatibles (int et float)
+---------------------------------------------------------------------------------
+
+type_cond.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Condition de type int* invalide
+---------------------------------------------------------------------------------
+
+type_mod.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Modulo: nécessite deux int (reçu: float et float)
+---------------------------------------------------------------------------------
+
+type_or.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Opération logique: nécessite deux int (reçu: int et int*)
+---------------------------------------------------------------------------------
+
+type_point.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Affectation: types incompatibles (int et int*)
+---------------------------------------------------------------------------------
+
+type_return.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Affectation: types incompatibles (int et float)
+---------------------------------------------------------------------------------
+
+type_sizeof.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Affectation: types incompatibles (int* et int)
+---------------------------------------------------------------------------------
+
+type_write.c :
+--------------------------------------------------------------------------------
+=== Analyse sémantique ===
+
+Vérification des portées...
+	Réussite
+
+Vérification des types...
+	Erreur de type: Affectation: types incompatibles (float et int)
+---------------------------------------------------------------------------------
+

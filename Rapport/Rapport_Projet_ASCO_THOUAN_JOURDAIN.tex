@@ -1,0 +1,349 @@
+\documentclass[a4paper,12pt,french]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[left=2cm,right=2cm]{geometry}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{minted}
+\usepackage{longtable}
+\usepackage{svg}
+
+\date{}
+
+\begin{document}
+
+% ------------------------------------------------------------
+% PAGE DE GARDE
+% ------------------------------------------------------------
+\begin{titlepage}
+    \centering
+
+    {\Large\textbf{ENSIIE}}\\[0.5cm]
+
+    {\huge\bfseries Rapport de projet d'Assembleur et Compilation \\[0.5cm]}
+    \rule{0.9\linewidth}{1pt}\\[0.8cm]
+
+    {\Large Analyseur syntaxique et sémantique pour un sous-langage de C}\\[0.4cm]
+    \rule{0.7\linewidth}{0.5pt}\\[2.5cm]
+
+    \begin{flushleft}
+        \Large
+        \textbf{Auteurs :}\\
+        \quad JOURDAIN Nicolas\\
+        \quad THOUAN Simon\\[0.6cm]
+
+        \textbf{Encadrant :}\\
+        \quad Guillaume Burel
+    \end{flushleft}
+
+    \vfill
+
+    {\large 01 décembre 2025}
+\end{titlepage}
+
+% ------------------------------------------------------------
+% TABLE DES MATIÈRES
+% ------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------
+% CONTENU
+% ------------------------------------------------------------
+
+\section{Introduction}
+Le but de ce projet est d'implémenter un analyseur syntaxique et sémantique pour le langage 
+\texttt{C-}, un sous-langage de \texttt{C}. Le programme dévéloppé sera en mesure de 
+reconnaître des structures et éléments de base du \texttt{C} et de détecter les potentielles
+erreurs de portée et/ou de type.
+
+Nous présenterons d'abord le fonctionnement du programme en détail, avant de mentionner les
+choix effectués, pour enfin conclure en évoquant les résultats obtenus et les limites du programme.
+
+\section{Programme}
+
+\subsection{Fonctionnement}
+Le programme doit prendre en entrée un fichier écrit en langange \texttt{C-} et construire son
+arbre de syntaxe abstraite (AST). Par exemple, dans le fichier suivant
+
+\begin{minted}{C}
+int main() {
+    return 0;
+}
+\end{minted}
+
+le programme devra reconnaître la définition de la fonction \mintinline{C}|main| de type de retour \mintinline{C}|int|, et que son
+contenu contient l'instruction \mintinline{C}|return 0;|.
+
+\subsection{Compatibilité}
+Le programme doit être en mesure de reconnaître les éléments du tableau suivant.
+
+\begin{center}
+    \begin{longtable}{| p{0.33\textwidth} | p{0.33\textwidth} | p{0.33\textwidth} |}
+        \hline
+        \textbf{Commentaires} & \texttt{/* */} & Commentaire \texttt{C} \\
+        & \texttt{//}  & Commentaire \texttt{C++} \\
+        \hline
+        \textbf{Définition de fonction} & \texttt{t id(t id, t id, ..., t id) bl} & \\
+        \hline
+        \textbf{Instruction (\texttt{i})} & \texttt{e;} & Expression puis ";" \\
+        & \texttt{;} & Instruction vide\\
+        & \texttt{\{ d ... d i ... i \}} ou \texttt{\{ d ... d \}} & Bloc (\texttt{bl})\\
+        & \texttt{return e} & Retour \\
+        & \texttt{if (e) i else i} ou \texttt{if (e) i} & Branchement condtionnel\\
+        & \texttt{while (e) i} & Boucle while \\
+        & \texttt{do i while (e)} & Boucle do while\\
+        & \texttt{for (e?; e?; e?) i} & Boucle for\\
+        \hline
+        \textbf{Déclaration (\texttt{d})} & \texttt{t id, id, ..., id;} & \\
+        \hline
+        \textbf{Expression (\texttt{e})} & Constante entière & \\
+        & Constante flottante & \\
+        & Constante de chaîne de caractère & \\
+        & (\texttt{id}) & Identifiant \\
+        & \texttt{id(e, ..., e)} & Appel de fonction \\
+        & \texttt{e[e]} & Accès dans un tableau\\
+        & \texttt{sizeof(t)} & Mot clé \texttt{sizeof}\\
+        & \texttt{(t) e} & Conversion\\
+        & \texttt{(e)} & Expression parenthésée\\
+        & \texttt{e bop e} & Expression utilisant un opérateur binaire\\
+        & \texttt{uop e} & Expression utilisant un opérateur unaire\\
+        \hline
+        \textbf{Attributs} & \texttt{signed} & \\
+        & \texttt{unsigned} & \\
+        & \texttt{short} & \\
+        & \texttt{long} & \\
+        \hline
+        \textbf{type (\texttt{t})} & \texttt{void} & \\
+        & \texttt{char} & \\
+        & \texttt{int} & \\
+        & \texttt{float} & \\
+        & \texttt{double} & \\
+        \hline
+        \textbf{Opérateurs binaires (\texttt{bop})} & \texttt{+, -, *, /, \%} & Opérateurs arithmétiques\\
+        & \texttt{<, >, <=, >=, ==, !=} & Opérateurs de comparaison \\
+        & \texttt{\&\&, ||} & Opérateurs logiques\\
+        & \texttt{=, +=, -=, *=, /=, \%=} & Opérateurs d'affectation\\
+        \hline
+        \textbf{Opérateurs unaires (\texttt{up})} & \texttt{!, *, \&} & \\
+        \hline
+    \end{longtable}
+\end{center}
+
+\pagebreak
+\section{Travail réalisé}
+
+\subsection{Environnement}
+Nous avons choisi de travailler avec \texttt{OCaml}, et donc avec \texttt{ocamllex/ocamlyacc} sur un \textit{switch opam} en version \texttt{4.13.1} afin d'avoir la même
+version que sur les machines de l'école.
+
+\subsection{Syntaxe abstraite}
+La structure de l'arbre de syntaxe abstraite est définie dans \texttt{ast.ml}. Nous présentons ci-dessous les types essentiels à la construction de l'AST, en listant simplement les autres.
+
+\subsubsection{Type \texttt{file}}
+Le type \texttt{file} est défini en tant que liste d'élément de premier niveau, c'est à dire :
+
+\begin{minted}{ocaml}
+type top_level =
+    | GlobalDecl of decl
+    | FuncDef of func_def
+
+type file = top_level list
+\end{minted}
+
+\subsubsection{Type \texttt{instr}}
+Le type \texttt{instr}, correspondant à une instruction, est défini comme suit :
+
+\begin{minted}{ocaml}
+type instr =
+    | Expr of expr
+    | Empty
+    | Block of decl list * instr list
+    | Return of expr option
+    | If of expr * instr * instr option
+    | While of expr * instr
+    | DoWhile of instr * expr
+    | For of expr option * expr option * expr option * instr
+\end{minted}
+
+ce qui permet à une instruction d'être :
+\begin{itemize}
+    \item réduite à une expression ;
+    \item vide ;
+    \item un bloc, contenant des déclarations puis d'autres instructions de plus bas niveau dans l'arborescence ;
+    \item un retour potentiellement vide ;
+    \item un branchement logique dont la deuxième partie est potentielle vide ;
+    \item une boucle \texttt{while} ;
+    \item une boucle \texttt{do ... while} ;
+    \item une boucle \texttt{for}.
+\end{itemize}
+Nous avons fait le choix de séparer les trois types de boucle, bien que dans le cadre de ce projet ils auraient pu être réunis. La manière dont nous avons avancé dans le développement du programme consistait d'abord à réécrire le fichier une fois celui-ci analysé et son AST obtenu, d'où le besoin de pouvoir récrire les boucles telles quelles.
+
+
+\subsubsection{Type \texttt{expr}}
+Le type \texttt{expr}, correspondant à une expression, est défini  comme suit :
+\begin{minted}{ocaml}
+type expr = 
+    | Var of string
+    | Const of constant
+    | Call of string * expr list
+    | ArrayAccess of expr * expr
+    | SizeOf of type
+    | Unary of unary_op * expr
+    | Binary of expr * binary_op * expr
+    | Cast of typ * expr
+    | Paren of expr
+\end{minted}
+
+ce qui permet à une expression d'être :
+\begin{itemize}
+    \item une variable avec un nom ;
+    \item une constante et sa valeur ;
+    \item un appel de fonction contenant le nom de la fonction et ses arguments ;
+    \item un accès à un tableau ;
+    \item l'opérateur \texttt{sizeof} ;
+    \item une opération unaire/binaire ;
+    \item une conversion d'une expression vers un type donné ;
+    \item parenthésée.
+\end{itemize}
+
+\subsubsection{Autres types}
+Sans les détailler, on notera les types importants  :
+\begin{itemize}
+    \item \texttt{base\_type} définissant les types de données bruts;
+    \item \texttt{type\_modifier} définissant les modificateurs de type ;
+    \item \texttt{typ} définissant les types complets (dont les pointeurs) ;
+    \item \texttt{constant} contenant les valeurs des constantes ;
+    \item \texttt{unary\_op} définissant les opérateurs unaires ;
+    \item \texttt{binary\_op} définissant les opérateurs binaires ;
+    \item \texttt{decl} définissant les déclarations de variable ;
+    \item \texttt{func\_def} définissant les définitions de fonction
+\end{itemize}
+
+\subsection{Analyse lexicale et syntaxique}
+L'analyseur lexical et syntaxique est défini à travers les fichiers \texttt{lexer.mll} et \texttt{parser.mly}.
+
+\subsubsection{\texttt{lexer.mll}}
+Ce fichier se contente de lire les caractères et de les associer correctement aux éléments du \textit{parser}. On y définit les différentes expressions régulières pouvant reconnaître les éléments du langage \texttt{C-}. C'est aussi lui qui gère les potentielles erreurs de syntaxe. On peut notamment évoquer :
+
+\begin{itemize}
+    \item les associations entre les délimiteurs, les opérateurs et les mots clés avec leurs tokens, par exemple \texttt{| "("  \{ LPAREN \}} ;
+    \item les expressions régulières qui reconnaissent les constantes numériques décimales, hexadécimales ou octales ;
+    \item la reconnaissance de chaine de caractère via une fonction dédiée ;
+    \item la reconnaissance des commentaires via une fonction dédiée.
+\end{itemize}
+
+\subsubsection{\texttt{parser.mly}}
+Le point d'entrée dans la grammaire est \texttt{file}, qui comme dans l'AST, est une liste d'éléments de premier niveau, ces derniers pouvant être une déclaration globale de variable (\texttt{global\_decl}) ou une définition de fonction (\texttt{func\_def}).
+
+Le reste de la grammaire suit une structure elle aussi assez similaire à l'AST, puisqu'on y définit entre autres :
+\begin{itemize}
+    \item \texttt{typ} comme la combinaison d'un \texttt{type\_spec} et d'une \texttt{pointer\_list}, le premier étant l'association type / modificateurs de types, et la seconde une suite d'astérisques ;
+    \item \texttt{func\_def} comme \texttt{typ IDENT(param\_list) block} ;
+    \item \texttt{block} comme \texttt{\{ decl\_list instr\_list \}} ;
+    \item \texttt{if\_stmt} comme \texttt{IF ( expr ) instr } avec éventuellement un \texttt{ELSE} après ;
+    \item les affectations ;
+    \item les comparaisons ;
+    \item les tests logiques ;
+    \item les opérations arithmétiques ;
+\end{itemize}
+
+\subsection{Vérification de portée}
+La fonction \texttt{check\_scope} est définie dans le fichier \texttt{checker.ml}. Elle prend en entrée un AST simplifié, c'est-à-dire où les \texttt{char} ont été remplacés par des \texttt{int}, et les \texttt{float} par des \texttt{double}. Elle fonctionne comme suit :
+\begin{enumerate}
+    \item on initialise un environnement contenant les variables globales (nom et type) et les fonctions (nom, type de retour et paramètres) ;
+    \item la fonction auxiliaire \texttt{check\_expr\_scope} vérifie récursivement qu'une expression n'utilise que des symboles déclarés ;
+    \item la fonction auxiliaire \texttt{check\_instr\_scope} réalise la même vérification pour les instructions
+    \item on vérifie les déclarations dans l'ordre à l'aide de ces deux fonctions.
+\end{enumerate}
+
+\subsection{Vérification de types}
+Comme précédemment, la fonction \texttt{check\_types} est définie dans \texttt{checker.ml} et prend un AST simplifié en entrée. Elle fonctionne comme suit :
+
+\begin{enumerate}
+    \item comme précédemment, on initialise la collecte des symboles (fonctions et variables) ;
+    \item la fonction auxiliaire \texttt{get\_expr\_type} permet d'obtenir le type d'une expression ;
+    \item la fonction auxiliaire \texttt{check\_expr\_type} permet de vérifier le type d'une expression ;
+    \item la fonction auxiliaire \texttt{check\_instr\_type} permet de véririfer le type d'une instruction ;
+    \item on itère la vérification sur les fonctions et symboles collectés.
+\end{enumerate}
+
+\subsection{\texttt{printer.ml}}
+Ce fichier définit une suite de fonctions permettant de réécrire le fichier \texttt{C-} à partir de son AST. Il est notamment utile pour vérifier que l'entièreté d'un fichier a bien été reconnu, et nous a été utile pendant le développement du programme. Son affichage peut être activé avec l'option \texttt{-{-}print}. Par exemple avec, le fichier 
+\begin{minted}{C}
+int main() {
+    return 0;
+}
+\end{minted}
+et la commande \texttt{./cmoins -{-}print min.c} on obtient :
+\begin{verbatim}
+=== Contenu du fichier ===
+
+int main()
+  {
+    return 0;
+  }
+...
+\end{verbatim}
+
+
+\subsection{\texttt{dot.ml}}
+Ce fichier définit une suite de fonctions permettant d'écrire sur la sortie standard le contenu d'un AST au format dot, ce qui permet d'obtenir une image traduisant le résultat de l'analyse syntaxique d'un fichier \texttt{C-}. Pour l'exemple précédent, avec l'option \texttt{-{-}dot}, on obtient :
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale=0.6]{min.png}
+\end{figure}
+
+\pagebreak
+
+\section{Problèmes rencontrés}
+
+
+
+
+\subsection{Conflit décaler/réduire sur \texttt{if ... else}}
+Lorsqu'un fichier contenait \texttt{if ... if ... else}, le programme n'était pas en mesure de déterminer à qui il devait associer le \texttt{else}.
+
+\subsection{Problème de parsing des nombres octaux}
+Nous avons rencontré deux problèmes avec les nombres octaux, le premier étant les nombres octaux négatifs, qui étaient reconnus comme des nombres décimaux, et le deuxième étant que le programme n'était pas en mesure de refuser des nombres octaux invalides comme \texttt{09}, ce qui créait une erreur lors de l'appel de \texttt{int\_of\_string}, mais pas une erreur de syntaxe directement.
+
+\subsection{Conflit fonction/variable}
+Lorsqu'une variable masquait une fonction lors d'une définition locale, par exemple dans le fichier \texttt{both\_func\_var.c}, la vérification de type marchait, alors qu'elle devait échouer puisque \texttt{f} ne faisait plus référence à une fonction.
+
+\subsection{Vérification du type de retour des fonctions}
+La première version du vérificateur ne vérifiait pas les types de retour des fonctions, ce qui faussait certaines vérifications, et a nécessité de nombreux changements dans \texttt{checker.ml} pour la supporter.
+
+\subsection{Ordre de déclaration des éléments globaux}
+La première version de la vérification de portée prenait tous les éléments globaux (fonctions et variables globales) sans tenir compte de l'ordre. Ainsi on pouvait appeler une fonction globale avant qu'elle soit définie.
+
+\subsection{Non vérification des types des conditions}
+La première version du vérificateur de type ne vérifiait pas que l'expression d'une condition doit avoir un type numérique.
+
+\pagebreak
+\section{Résultats obtenus}
+
+\subsection{Fichiers de test}
+Le programme donne les bons résultats sur l'ensemble des fichiers de test fournis, en particulier, les erreurs relevées dans les fichiers \texttt{KO} correspondent à celles attendues.
+
+\subsection{AST et vérifications}
+Le programme est en mesure de produire des AST pour des programmes plus ou moins complexes. Il est ensuite en mesure d'analyser la portée des variables et les types et de trouver les potentielles erreurs.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.45]{strcmp.png}
+    \caption{AST de \texttt{strcmp.c}}
+\end{figure}
+
+
+\pagebreak
+\section{Conclusion}
+
+Notre programme constitue une implémentation fonctionnelle d'un analyseur syntaxique et sémantique pour un sous-langage de \texttt{C}. On pourra toutefois remarquer que les simplifications apportées par le \texttt{C-} ont conditionné très fortement la structure du code et n'en font pas un prototype pouvant être extrêmement étendu.
+
+
+\end{document}
